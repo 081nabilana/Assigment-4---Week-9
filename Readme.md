@@ -6,126 +6,169 @@ Proyek ini adalah implementasi sistem autentikasi menggunakan JSON Web Token (JW
 
 ## 🚀 Konsep Dasar
 
--   **Framework**: Express.js
--   **Database**: MySQL dengan driver `mysql2`
--   **Arsitektur**: Model-View-Controller (MVC) untuk memisahkan logika bisnis, interaksi database, dan routing.
--   **Middleware**:
-    -   **Logger**: Mencatat setiap request yang masuk ke server.
-    -   **Validator**: Memvalidasi data yang masuk pada endpoint `POST` dan `PUT`.
-    -   **Error Handler**: Menangani semua error server secara terpusat.
--   **Konfigurasi Lingkungan**: Menggunakan file `.env` untuk menyimpan kredensial database dan konfigurasi port secara aman.
--   **Development Tools**: Menggunakan `nodemon` untuk *hot-reloading* server selama proses pengembangan.
+**JSON Web Token (JWT)**
+
+JWT adalah sebuah token berbentuk string yang ringkas dan aman untuk otentikasi dan pertukaran informasi. Token ini membawa data dalam format JSON dan ditandatangani secara digital untuk menjaga integritasnya. JWT terdiri dari tiga bagian yang dipisahkan oleh tanda titik (.):
+
+-   **Header**: Berisi informasi tentang algoritma enkripsi (alg) dan tipe token (typ).
+-   **Payload**: Memuat data klaim pengguna (disebut claims), seperti ID, username, atau role.
+-   **Signature**: Merupakan hasil enkripsi dari Header, Payload, dan sebuah secret key untuk memastikan bahwa token tidak dapat dipalsukan atau dimodifikasi.
+
+**Bcrypt**
+
+Bcrypt adalah library yang digunakan untuk hashing password. Ini memastikan password pengguna disimpan dengan aman di dalam database dengan mengubahnya menjadi hash yang unik dan dienkripsi, bahkan untuk password yang sama, berkat penggunaan salt.
+
+## 💻 Teknologi yang Digunakan
+-   **Node.js**: Lingkungan eksekusi JavaScript di sisi server.
+-   **Express.js**: Framework web minimalis untuk Node.js.
+-   **MySQL2**: Driver MySQL untuk Node.js yang lebih cepat dan mendukung prepared statements.
+-   **JSON Web Token (jsonwebtoken)**: Library untuk membuat dan memverifikasi token JWT.
+-   **Bcrypt**: Library untuk hashing password.
+-   **Dotenv**: Modul untuk memuat variabel lingkungan dari file .env.
 
 ---
 
 ## 📁 Struktur Folder
 
-Proyek ini mengadopsi struktur folder berbasis MVC untuk memastikan kode tetap bersih, mudah dikelola, dan skalabel.
+Proyek ini memiliki struktur folder proyek diatur untuk memisahkan setiap komponen sesuai dengan fungsinya (controllers, middleware, routes).
 
 ```
-pwt25-mini-project/
-├── config/
-│   └── database.js         # Konfigurasi koneksi database (connection pool)
-├── controllers/
-│   └── bookController.js   # Logika bisnis untuk setiap endpoint
-├── middleware/
-│   ├── errorHandler.js     # Middleware penanganan error
-│   ├── logger.js           # Middleware pencatat request
-│   └── validateBook.js     # Middleware validasi data buku
-├── models/
-│   └── bookModel.js        # Fungsi untuk interaksi dengan tabel 'books' di database
-├── routes/
-│   └── bookRoutes.js       # Definisi semua rute/endpoint API
-├── screenshots/
-│   └── ...                 # Kumpulan screenshot pengujian Postman
-├── .env                    # File konfigurasi (kredensial DB, port)
-├── .gitignore              # Mengabaikan node_modules dan .env
-├── index.js                # Titik masuk utama aplikasi (entry point)
-└── package.json            # Daftar dependensi dan skrip proyek
+.
+├── src
+│   ├── controllers
+│   │   └── authController.js    # Logika untuk registrasi dan login
+│   ├── middleware
+│   │   └── authMiddleware.js    # Middleware untuk verifikasi token JWT
+│   ├── routes
+│   │   └── authRoutes.js        # Definisi endpoint untuk autentikasi
+│   └── app.js                   # Konfigurasi utama Express
+├── .env                         # File konfigurasi (kredensial DB, secret key)
+├── server.js                    # Titik masuk utama aplikasi (entry point)
+└── user.sql                     # Skrip SQL untuk setup database dan tabel
 ```
 
 ---
 
-## 🛠️ Panduan Instalasi & Setup
+## 🛠️ Instalasi dan Setup
 
 Untuk menjalankan proyek ini di lingkungan lokal, ikuti langkah-langkah berikut:
 
-1.  **Clone repository ini:**
+1.  **Clone repository:**
     ```bash
     git clone [https://github.com/NAMA_USER_ANDA/pwt25-mini-project.git](https://github.com/NAMA_USER_ANDA/pwt25-mini-project.git)
     cd pwt25-mini-project
     ```
 
-2.  **Install semua dependensi:**
+2.  **Install Dependensi:**
     ```bash
-    npm install
+    npm install express mysql2 jsonwebtoken bcrypt dotenv
     ```
 
 3.  **Setup Database:**
-    -   Pastikan Anda memiliki server MySQL yang berjalan (misalnya dari XAMPP).
-    -   Buat database baru dengan nama `book_api_db`.
-    -   Jalankan query SQL berikut untuk membuat tabel `books`:
-        ```sql
-        CREATE TABLE books (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            title VARCHAR(255) NOT NULL,
-            author VARCHAR(255) NOT NULL,
-            `year` INT,
-            price INT NOT NULL,
-            stock INT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        );
-        ```
+    -   Pastikan server MySQL Anda berjalan.
+    -   Jalankan query dari file user.sql untuk membuat database jwt_auth_db dan tabel users.
 
-4.  **Konfigurasi Environment Variable:**
-    -   Buat file `.env` di direktori utama.
-    -   Salin konten di bawah ini ke dalam file `.env` dan sesuaikan jika perlu.
+
+4.  **Setup Environment Variables:**
+    -   Buat file baru bernama .env di direktori root proyek.
+    -   Isi file tersebut dengan konfigurasi berikut, sesuaikan dengan environment Anda:
         ```env
+        PORT=3000
         DB_HOST=localhost
         DB_USER=root
         DB_PASSWORD=
-        DB_NAME=book_api_db
-        PORT=5000
+        DB_NAME=jwt_auth_db
+        JWT_SECRET=pwl
         ```
+    
+    Penting: JWT_SECRET adalah kunci rahasia yang digunakan untuk menandatangani token. Gunakan nilai yang kuat dan unik untuk lingkungan produksi.
 
 5.  **Jalankan Server:**
     ```bash
     npm run dev
     ```
-    Server akan berjalan di `http://localhost:5000`.
+    Server akan berjalan di `http://localhost:3000`.
 
 ---
 
-## Endpoints API
+## 🔄 Alur Kerja Autentikasi
 
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `POST` | `/books` | Menambahkan data buku baru. |
-| `GET` | `/books` | Mengambil semua data buku. |
-| `GET` | `/books/:id` | Mengambil satu data buku berdasarkan ID. |
-| `PUT` | `/books/:id` | Memperbarui data buku berdasarkan ID. |
-| `DELETE` | `/books/:id` | Menghapus data buku berdasarkan ID. |
+1.  **Registrasi/Login:** Pengguna mengirimkan username dan password.
+
+2.  **Verifikasi Server:** Server memverifikasi kredensial yang diberikan. Untuk login, server akan membandingkan hash password di database dengan password yang dikirim.
+
+3.  **Pembuatan Token:** Jika valid, server akan membuat sebuah JWT yang berisi data pengguna (misalnya ID dan username) dan mengirimkannya kembali ke klien.
+
+
+4.  **Penyimpanan Token:** Klien (misalnya browser atau aplikasi mobile) menyimpan token ini (di localStorage, cookie, atau memori).
+
+5.  **Akses Endpoint Terlindungi:** Untuk setiap request ke endpoint yang dilindungi, klien akan menyertakan token pada header Authorization dengan format Bearer <token>.
+
+6.  **Verifikasi Middleware:** Sebuah middleware di sisi server akan mencegat request, memverifikasi validitas token JWT. Jika token valid, akses ke endpoint akan diberikan. Jika tidak, server akan merespons dengan status error (misalnya 401 Unauthorized).
 
 ---
 
-## 📸 Hasil Pengujian Postman
+## 📖 Dokumentasi API
 
-Berikut adalah dokumentasi hasil pengujian untuk setiap endpoint.
+### Halaman Utama:
 
-**1. POST - Berhasil Membuat Buku Baru**
-![Create Book](./ss/POST.jpeg)
+- **Endpoint:** `/`  
+- **Metode:** `GET`  
+- **Deskripsi:** MMenampilkan pesan selamat datang, menandakan server berjalan dengan baik.
 
-**2. GET by ID - Berhasil Menampilkan Buku Baru**
-![Get Book by ID](./ss/GET_ID.jpeg)
+- **Body Request:**
+    ```
+    http://localhost:3000
+    ```
 
-**3. PUT - Berhasil Memperbarui Data Buku**
-![Update Book](./ss/PUT.jpeg)
+- **Dokumentasi:** 
+![Halaman Utama](./laragon.jpeg)
+![Halaman Utama](./get.jpeg)
 
-**4. DELETE - Berhasil Menghapus Buku**
-![Delete Book](./ss/DELETE.jpeg)
+### Registrasi Pengguna:
 
-**5. GET All - Memastikan Buku Telah Terhapus**
-![Get All Books](./ss/GET.jpeg)
+- **Endpoint:** `/register`  
+- **Metode:** `POST`  
+- **Deskripsi:** Mendaftarkan pengguna baru ke dalam sistem.  
 
-**6. Uji Validasi - Gagal Membuat Buku Tanpa `title`**
-![Validation Error](./ss/VALIDATE.jpeg)
+- **Body Request:**
+    ```json
+    {
+    "username": "nyxnna",
+    "password": "123123"
+    }
+    ```
+
+- **Dokumentasi:** 
+![Registrasi Pengguna](./post_regis.jpeg)
+
+### Login Pengguna:
+
+- **Endpoint:** `/login`  
+- **Metode:** `POST`  
+- **Deskripsi:** Mengautentikasi pengguna dan mengembalikan token JWT jika berhasil.
+
+- **Body Request:**
+    ```json
+    {
+    "username": "nyxnna",
+    "password": "123123"
+    }
+    ```
+
+- **Dokumentasi:**
+![Login Pengguna](./post_login.jpeg)
+
+### Mengakses Profil (Endpoint Terlindungi):
+
+- **Endpoint:** `/api/auth/profile`  
+- **Metode:** `GET`  
+- **Deskripsi:** Mengakses data profil pengguna yang dilindungi. Memerlukan token JWT pada header Authorization.
+
+- **Body Request:**
+    ```Bearer
+    <token>
+    ```
+
+- **Dokumentasi:**
+![Mengakses Profil](./get_profile.jpeg)
